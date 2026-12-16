@@ -121,6 +121,15 @@ describe(`babel-plugin-react-source-string on @babel/core ${version}`, () => {
         assert.ok(!t(`const a = <div />;`).includes(OVERLAY_MODULE));
     });
 
+    it('overlayDisableKey sets the key for the overlay right after its import', () => {
+        const out = t(`'use client';\nexport const A = () => <div />;`, { overlay: true, overlayDisableKey: 'no-react-source' });
+        const lines = out.split('\n').filter(Boolean);
+        assert.match(lines[1], /^import ["']babel-plugin-react-source-string\/overlay\.js["'];$/);
+        assert.match(lines[2], /^globalThis\.__REACT_SOURCE_DISABLE_KEY__ = ["']no-react-source["'];$/);
+        assert.ok(!t(`const a = <div />;`, { overlayDisableKey: 'k' }).includes('__REACT_SOURCE_DISABLE_KEY__'));
+        assert.ok(!t(`const a = 1;`, { overlay: true, overlayDisableKey: 'k' }).includes('__REACT_SOURCE_DISABLE_KEY__'));
+    });
+
     it('the overlay module is a plain script that resolves through the package exports', () => {
         const file = require.resolve(OVERLAY_MODULE);
         assert.match(file, /overlay\.js$/);
