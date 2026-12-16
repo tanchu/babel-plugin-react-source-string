@@ -59,7 +59,7 @@ export function stripVirtualPrefix(filename: string): string {
 
 /** Same semantics as the SWC and Vite plugins: a file outside `cwd` keeps its absolute path. */
 export function relativePath(cwd: string, filename: string): string {
-    const base = cwd.replace(/\\/g, '/').replace(/\/+$/, '');
+    const base = `${cwd.replace(/\\/g, '/').replace(/\/+$/, '')}/`;
     const file = filename.replace(/\\/g, '/');
     return file.startsWith(base) ? file.slice(base.length).replace(/^\/+/, '') : file;
 }

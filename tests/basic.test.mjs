@@ -166,5 +166,10 @@ describe('path helpers (parity with the SWC and Vite plugins)', () => {
         assert.equal(relativePath('/proj/', '/proj/src/a.tsx'), 'src/a.tsx');
         assert.equal(relativePath('C:/proj', 'C:\\proj\\a.tsx'), 'a.tsx');
         assert.equal(relativePath('/other', '/proj/a.tsx'), '/proj/a.tsx');
+        assert.equal(relativePath('/', '/src/a.tsx'), 'src/a.tsx');
+        // A sibling folder that shares the prefix is outside the root.
+        assert.equal(relativePath('/repo/web', '/repo/web-admin/a.tsx'), '/repo/web-admin/a.tsx');
+        assert.equal(relativePath('C:\\proj', 'C:\\proj\\a.tsx'), 'a.tsx');
+        assert.equal(relativePath('C:\\proj\\', 'C:/proj/a.tsx'), 'a.tsx');
     });
 });
