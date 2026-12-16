@@ -4,8 +4,10 @@
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (typeof process !== "undefined" && process.env && process.env.NODE_ENV === "production") return;
-  (function installReactSourceClient(attr) {
-  if (typeof window === "undefined" || window.__REACT_SOURCE__) return;
+  (function installReactSourceClient(attr, disableKey) {
+  if (typeof window === "undefined") return;
+  if (disableKey) window.__REACT_SOURCE_DISABLE_KEY__ = disableKey;
+  if (window.__REACT_SOURCE__) return;
   const selector = `[${attr}]`;
   const resolve = (target) => typeof target === "string" ? document.querySelector(target) : target;
   const tagged = (target) => resolve(target)?.closest(selector) ?? null;
@@ -91,11 +93,30 @@
     document.body.appendChild(note);
     setTimeout(() => note.remove(), 1600);
   };
+  const stored = (storage, key) => {
+    try {
+      return storage().getItem(key) !== null;
+    } catch {
+      return false;
+    }
+  };
+  const hasCookie = (key) => document.cookie.split(";").some((cookie) => {
+    const name = cookie.split("=")[0].trim();
+    try {
+      return decodeURIComponent(name) === key;
+    } catch {
+      return name === key;
+    }
+  });
+  const disabled = () => {
+    const key = window.__REACT_SOURCE_DISABLE_KEY__;
+    return !!key && (hasCookie(key) || stored(() => sessionStorage, key) || stored(() => localStorage, key));
+  };
   const fromEvent = (event) => event.target instanceof Element ? event.target.closest(selector) : null;
   document.addEventListener(
     "mousemove",
     (event) => {
-      if (!event.altKey) return hide();
+      if (!event.altKey || disabled()) return hide();
       const el = fromEvent(event);
       if (el) show(el);
       else hide();
@@ -106,7 +127,7 @@
     document.addEventListener(
       type,
       (event) => {
-        if (!event.altKey || !fromEvent(event)) return;
+        if (!event.altKey || !fromEvent(event) || disabled()) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         if (type !== "click") return;

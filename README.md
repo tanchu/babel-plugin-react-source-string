@@ -59,6 +59,7 @@ to `peerDependencies` once the tests pass on it.
 | `libraries` | `string[]` | — (tag all)   | Tag only components imported from these packages or their subpaths (`@mui/material/Button` matches `@mui/material`); HTML elements are always tagged. |
 | `preferCallSite` | `boolean` | `false` | Put the attribute before spread props, so a `data-source` passed in from the parent wins: wrapper components point to where they are used. See [Call site or wrapper](#call-site-or-wrapper-prefercallsite). |
 | `overlay` | `boolean` | `false` | Import a small dev overlay: Alt (Option) + click on an element copies its `path:line` for a prompt, and `window.__REACT_SOURCE__` lets browser agents look sources up. Development only. See [For AI coding agents](#for-ai-coding-agents). |
+| `overlayDisableKey` | `string` | — | With `overlay` on: while a cookie, sessionStorage or localStorage entry with this name exists, Alt + hover and Alt + click do nothing. See [Turn Alt + click off without a rebuild](#turn-alt--click-off-without-a-rebuild). |
 
 ## How it works
 
@@ -198,6 +199,26 @@ In Claude Code it is also a plugin: `/plugin marketplace add tanchu/react-source
 
 With wrapper components (a shared `<MyButton>`), turn on [`preferCallSite`](#call-site-or-wrapper-prefercallsite)
 so the reference points to the page that uses the wrapper.
+
+### Turn Alt + click off without a rebuild
+
+Tests and app features that use Alt themselves can switch off the overlay's Alt + hover and Alt + click
+at runtime. Choose a key name in the options:
+
+```js
+["babel-plugin-react-source-string", { overlay: true, overlayDisableKey: "react-source-off" }]
+```
+
+While a cookie, a sessionStorage item or a localStorage item with that name exists (any value), Alt + click
+reaches the page as usual. Remove it and the overlay works again, no reload needed. `window.__REACT_SOURCE__`
+keeps working either way.
+
+```ts
+// Playwright: for every page of the test
+await page.addInitScript(() => localStorage.setItem("react-source-off", "1"));
+// or as a cookie for the whole browser context
+await context.addCookies([{ name: "react-source-off", value: "1", url: "http://localhost:3000" }]);
+```
 
 ## Migrating from 1.x
 

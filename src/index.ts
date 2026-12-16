@@ -28,6 +28,12 @@ export interface ReactSourceStringOptions {
      * The bundler loads it once. Turn it on in development only.
      */
     overlay?: boolean;
+    /**
+     * With `overlay` on: the name of a cookie, sessionStorage or localStorage key that turns Alt + hover and
+     * Alt + click off while it exists (any value). Useful in tests that need Alt for something else.
+     * `window.__REACT_SOURCE__` keeps working. Not set: Alt + click is always on.
+     */
+    overlayDisableKey?: string;
 }
 
 interface PluginOptions extends BabelCoreNamespace.PluginPass {
@@ -39,6 +45,8 @@ interface PluginOptions extends BabelCoreNamespace.PluginPass {
 const ATTR = 'data-source';
 /** A plain script (no imports or exports), so it loads the same as ESM or CommonJS. */
 export const OVERLAY_MODULE = 'babel-plugin-react-source-string/overlay.js';
+/** The overlay reads `overlayDisableKey` from this global on every Alt event. Same name in the SWC and Vite plugins. */
+export const DISABLE_KEY_GLOBAL = '__REACT_SOURCE_DISABLE_KEY__';
 
 /** Turbopack-style ids look like `[project]/src/a.tsx`. Same as the SWC and Vite plugins. */
 export function stripVirtualPrefix(filename: string): string {
@@ -51,7 +59,7 @@ export function stripVirtualPrefix(filename: string): string {
 
 /** Same semantics as the SWC and Vite plugins: a file outside `cwd` keeps its absolute path. */
 export function relativePath(cwd: string, filename: string): string {
-    const base = cwd.replace(/\\/g, '/').replace(/\/+$/, '');
+    const base = `${cwd.replace(/\\/g, '/').replace(/\/+$/, '')}/`;
     const file = filename.replace(/\\/g, '/');
     return file.startsWith(base) ? file.slice(base.length).replace(/^\/+/, '') : file;
 }
@@ -116,6 +124,15 @@ const plugin = (api: BabelAPI): PluginObj<PluginOptions> => {
                 exit(path, state) {
                     // Only ES modules can import; directives like "use client" stay first (they live in `directives`).
                     if (!state.opts?.overlay || !state.tagged || path.node.sourceType !== 'module') return;
+                    const key = state.opts.overlayDisableKey;
+                    if (typeof key === 'string' && key) {
+                        // `globalThis.__REACT_SOURCE_DISABLE_KEY__ = "key";` right after the overlay import.
+                        const target = types.memberExpression(types.identifier('globalThis'), types.identifier(DISABLE_KEY_GLOBAL));
+                        path.unshiftContainer(
+                            'body',
+                            types.expressionStatement(types.assignmentExpression('=', target, types.stringLiteral(key)))
+                        );
+                    }
                     path.unshiftContainer('body', types.importDeclaration([], types.stringLiteral(OVERLAY_MODULE)));
                 },
             },
