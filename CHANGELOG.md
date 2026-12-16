@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.0](https://github.com/tanchu/babel-plugin-react-source-string/compare/v2.3.1...v2.4.0) (2026-12-16)
+
+
+### Features
+
+* **overlay:** overlayDisableKey option to turn Alt + click off at runtime ([29e4c79](https://github.com/tanchu/babel-plugin-react-source-string/commit/29e4c7930d6d01b1ac8b240eaf06d428e8fcd185))
+* **overlay:** overlayDisableKey option, fix root matching ([b79b160](https://github.com/tanchu/babel-plugin-react-source-string/commit/b79b1609bca27e40d5d1a420eb1067676c28fc1e))
+
+
+### Bug Fixes
+
+* respect folder boundaries and Windows separators in root ([e10362b](https://github.com/tanchu/babel-plugin-react-source-string/commit/e10362b170eab10c1728fcfd05cc8bec1ecd94b2))
+
 ## [2.3.1](https://github.com/tanchu/babel-plugin-react-source-string/compare/v2.3.0...v2.3.1) (2026-11-24)
 
 
